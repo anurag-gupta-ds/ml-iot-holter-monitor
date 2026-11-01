@@ -5,3 +5,5 @@ venv/
 *.zip
 __pycache__/
 .ipynb_checkpoints/
+models/rf_model.joblib
+models/xgb_model.json

@@ -1,0 +1,24 @@
+
+===== Random Forest =====
+              precision    recall  f1-score   support
+
+      Normal      0.721     0.894     0.798      2826
+          AF      0.573     0.410     0.478       459
+       Other      0.604     0.377     0.464      1418
+       Noisy      0.284     0.255     0.269       106
+
+    accuracy                          0.681      4809
+   macro avg      0.546     0.484     0.502      4809
+weighted avg      0.663     0.681     0.657      4809
+
+===== XGBoost =====
+              precision    recall  f1-score   support
+
+      Normal      0.774     0.762     0.768      2826
+          AF      0.447     0.580     0.505       459
+       Other      0.528     0.455     0.489      1418
+       Noisy      0.237     0.472     0.315       106
+
+    accuracy                          0.648      4809
+   macro avg      0.497     0.567     0.519      4809
+weighted avg      0.658     0.648     0.651      4809

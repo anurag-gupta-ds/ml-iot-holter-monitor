@@ -1,0 +1,25 @@
+5-fold cross-validation, split by recording (no record in both train and test)
+
+===== Random Forest | macro-F1 per fold: mean 0.652 (std 0.012) =====
+              precision    recall  f1-score   support
+
+      Normal      0.816     0.896     0.854     14386
+          AF      0.715     0.693     0.704      2079
+       Other      0.691     0.528     0.599      6931
+       Noisy      0.378     0.559     0.451       589
+
+    accuracy                          0.764     23985
+   macro avg      0.650     0.669     0.652     23985
+weighted avg      0.761     0.764     0.758     23985
+
+===== XGBoost | macro-F1 per fold: mean 0.628 (std 0.007) =====
+              precision    recall  f1-score   support
+
+      Normal      0.841     0.821     0.831     14386
+          AF      0.607     0.788     0.686      2079
+       Other      0.664     0.535     0.593      6931
+       Noisy      0.273     0.769     0.403       589
+
+    accuracy                          0.735     23985
+   macro avg      0.596     0.728     0.628     23985
+weighted avg      0.756     0.735     0.739     23985
