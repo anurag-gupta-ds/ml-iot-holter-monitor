@@ -2,6 +2,7 @@ r"""Predict the ECG screening result for a recording.
 
 Examples (run from the repo folder, venv active):
   python src\predict.py --csv esp32_recordings\ecg1.csv --fs 250
+  python src\predict.py --csv esp32_recordings\ecg1.csv --fs 250 --hr 72 --spo2 97
   python src\predict.py --cinc A00001 A00004 A00008 A00022
 """
 import argparse
@@ -18,6 +19,7 @@ from xgboost import XGBClassifier
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import features_v2 as fv
+import decision as D
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TARGET_FS = 300
@@ -84,10 +86,14 @@ def show(proba, avg):
     return key
 
 
-def read_csv_signal(path):
-    df = pd.read_csv(path, header=None)
-    col = pd.to_numeric(df.iloc[:, -1], errors="coerce").dropna()
-    return col.values
+def read_csv_leads(path):
+    """Return (ecg samples, % of samples with electrodes off)."""
+    df = pd.read_csv(path, header=None).apply(pd.to_numeric, errors="coerce").dropna()
+    ecg = df.iloc[:, -1].values
+    off = 0.0
+    if df.shape[1] >= 2 and set(np.unique(df.iloc[:, 0].values)) <= {0, 1}:
+        off = 100.0 * float(np.mean(df.iloc[:, 0].values))
+    return ecg, off
 
 
 def main():
@@ -95,6 +101,8 @@ def main():
     ap.add_argument("--csv", help="ECG CSV file (one sample per row, last column used)")
     ap.add_argument("--fs", type=float, help="sampling rate of the CSV in Hz")
     ap.add_argument("--cinc", nargs="+", help="CinC 2017 record names, e.g. A00001")
+    ap.add_argument("--hr", type=float, help="heart rate from the MAX30100 (bpm), 0 = no finger")
+    ap.add_argument("--spo2", type=float, help="SpO2 from the MAX30100 (%), 0 = no finger")
     ap.add_argument("--model", choices=["v2", "v3"], default="v3",
                     help="v3 (default) = trained without amplitude-dependent features")
     args = ap.parse_args()
@@ -103,13 +111,23 @@ def main():
     if args.csv:
         if not args.fs:
             sys.exit("Please give the sampling rate, e.g. --fs 250")
-        sig = read_csv_signal(args.csv)
+        sig, off_pct = read_csv_leads(args.csv)
         print(f"Loaded {len(sig)} samples = {len(sig) / args.fs:.1f} s at {args.fs:g} Hz")
-        try:
-            proba, avg = predict_signal(sig, args.fs, model, cols)
-        except ValueError as err:
-            sys.exit(f"Error: {err} (got {len(sig) / args.fs:.1f} s)")
-        show(proba, avg)
+        key, ecg_hr = None, None
+        if off_pct > D.LEADOFF_LIMIT:
+            print(f"Electrodes were off {off_pct:.0f}% of the time - model not used.")
+            print("Attach the electrodes and record again.")
+        else:
+            try:
+                proba, avg = predict_signal(sig, args.fs, model, cols)
+            except ValueError as err:
+                sys.exit(f"Error: {err} (got {len(sig) / args.fs:.1f} s)")
+            key = show(proba, avg)
+            ecg_hr = D.ecg_heart_rate(sig, args.fs)
+            if ecg_hr:
+                print(f"Heart rate   : {ecg_hr:.0f} bpm (from the ECG)")
+        if args.hr is not None or args.spo2 is not None:
+            D.show_overall(key, ecg_hr, args.hr, args.spo2, off_pct)
     elif args.cinc:
         data_dir = os.path.join(ROOT, "data", "cinc2017")
         ref = pd.read_csv(os.path.join(data_dir, "REFERENCE.csv"), header=None,
