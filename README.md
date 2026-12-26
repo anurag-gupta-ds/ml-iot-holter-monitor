@@ -1,4 +1,4 @@
-# An IoT-Integrated Holter Monitor for Cardiac Health Monitoring
+# An IoT-Enabled Holter Monitoring System with Machine Learning for ECG Analysis
 
 A low-cost, ESP32-based Holter-style monitor that records a single-lead **ECG**, **heart rate** and **SpO2**, lets a patient with limited mobility call for help with **four touch sensors and voice messages**, shows everything on an **LCD**, and publishes the data to **ThingSpeak**. The second version adds **ECG screening with machine learning** on a laptop.
 
