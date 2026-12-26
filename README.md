@@ -4,7 +4,7 @@ A low-cost, ESP32-based Holter-style monitor that records a single-lead **ECG**,
 
 > Student prototype for monitoring and demonstration. It is **not a medical device** and is not clinically validated.
 
-**Team:** Anurag Gupta, Amey Wani, Parth Gurav (Dept. of Electronics and Telecommunication Engineering, Vishwakarma Institute of Technology, Pune). **Guide:** Dr. Shital Pawar.
+**Team:** Anurag Gupta, Amey Wani.
 
 <!-- Add a photo of the assembled prototype to images/prototype.jpg, then uncomment the next line:
 ![Prototype](images/prototype.jpg)
